@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>日常学习 · 俄语动词自主练习</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans", sans-serif;
+    background: #eef2f7;
+    color: #1f2937;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  .wrap { max-width: 660px; margin: 0 auto; padding: 16px 14px 44px; }
+
+  /* ---------- 头部 ---------- */
+  .hd {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .06);
+    margin-bottom: 14px;
+  }
+  .hd h1 {
+    font-size: 18px;
+    margin: 0 0 8px;
+    color: #111827;
+    letter-spacing: .2px;
+  }
+  .goal {
+    font-size: 13.5px;
+    color: #4b5563;
+    margin: 0 0 12px;
+  }
+  .goal b { color: #1d4ed8; font-weight: 700; }
+  .progressRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #6b7280;
+  }
+  .progressRow .pnum { font-weight: 800; color: #2563eb; font-size: 14px; }
+  .progressWrap {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 7px;
+  }
+  .progressBar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3b82f6, #22c55e);
+    transition: width .25s ease;
+  }
+
+  /* ---------- 分数板 ---------- */
+  .scoreboard {
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(29, 78, 216, .25);
+  }
+  .scoreboard .big { font-size: 25px; font-weight: 800; letter-spacing: .5px; }
+  .scoreboard .sub {
+    font-size: 13.5px;
+    opacity: .93;
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+
+  /* ---------- 题目卡片 ---------- */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    border: 2px solid transparent;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .card.missing {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, .14);
+  }
+  .qnum {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #2563eb;
+    letter-spacing: .6px;
+  }
+  .hint {
+    font-size: 12.5px;
+    color: #6b7280;
+    margin: 3px 0 8px;
+  }
+  .stem {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 12px;
+    word-break: break-word;
+    line-height: 1.55;
+  }
+
+  /* ---------- 选项 ---------- */
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 12px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 11px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #1f2937;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .opt:last-child { margin-bottom: 0; }
+  .opt:active { transform: scale(.994); }
+  .opt .letter {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .opt .otext { flex: 1 1 auto; word-break: break-word; }
+  .opt.selected {
+    background: #eff6ff;
+    border-color: #3b82f6;
+  }
+  .opt.selected .letter { background: #3b82f6; color: #fff; }
+  .opt.correct {
+    background: #ecfdf5;
+    border-color: #10b981;
+  }
+  .opt.correct .letter { background: #10b981; color: #fff; }
+  .opt.wrong {
+    background: #fef2f2;
+    border-color: #ef4444;
+  }
+  .opt.wrong .letter { background: #ef4444; color: #fff; }
+
+  /* ---------- 结果解析 ---------- */
+  .result {
+    margin-top: 12px;
+    border-top: 1px dashed #e5e7eb;
+    padding-top: 10px;
+    font-size: 13.5px;
+  }
+  .result .line { margin-bottom: 5px; font-size: 13.5px; }
+  .result .ok { color: #047857; font-weight: 700; }
+  .result .no { color: #b91c1c; font-weight: 700; }
+  .result .right { color: #047857; font-weight: 700; }
+  .result .why {
+    background: #f8fafc;
+    border-left: 3px solid #3b82f6;
+    padding: 9px 11px;
+    border-radius: 7px;
+    margin: 9px 0;
+    color: #374151;
+    line-height: 1.6;
+  }
+  .result .dlist { list-style: none; margin: 0; padding: 0; }
+  .result .dlist li {
+    margin: 7px 0;
+    padding-left: 10px;
+    border-left: 2px solid #e5e7eb;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .result .dlist li.good {
+    border-left-color: #10b981;
+    color: #065f46;
+    background: #f0fdf4;
+    border-radius: 0 6px 6px 0;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  /* ---------- 按钮 ---------- */
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .btn {
+    flex: 1 1 140px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn.primary {
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .28);
+  }
+  .btn.secondary {
+    background: #fff;
+    color: #2563eb;
+    border: 1.5px solid #bfdbfe;
+  }
+  .btn.ghost {
+    background: #fff;
+    color: #475569;
+    border: 1.5px solid #e2e8f0;
+  }
+  .btn[hidden] { display: none; }
+
+  .foot-note {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 18px 0 0;
+  }
+
+  /* ---------- 提示条 ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translate(-50%, 18px);
+    background: rgba(17, 24, 39, .94);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    max-width: 88vw;
+    text-align: center;
+    line-height: 1.5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease;
+    z-index: 99;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <h1>日常学习 · читать / писать / слушать</h1>
+    <p class="goal">
+      学习目标：在“日常学习”情境中，能正确选用 <b>читать</b>（阅读）、<b>писать</b>（书写）、<b>слушать</b>（听），
+      并写出正确的现在时人称形式。
+    </p>
+    <div class="progressRow">
+      <span>答题进度</span>
+      <span class="pnum" id="progressText">0 / 5</span>
+    </div>
+    <div class="progressWrap"><div class="progressBar" id="progressBar"></div></div>
+  </header>
+
+  <div class="scoreboard" id="scoreBoard" hidden>
+    <div class="big">得分：<span id="scoreNum">0</span> / <span id="scoreTotal">5</span></div>
+    <div class="sub" id="scoreSub"></div>
+  </div>
+
+  <main id="quiz"></main>
+
+  <div class="actions">
+    <button class="btn primary" id="submitBtn" type="button">交卷</button>
+    <button class="btn secondary" id="wrongBtn" type="button" hidden>只练错题</button>
+    <button class="btn ghost" id="resetBtn" type="button" hidden>全部重做</button>
+  </div>
+
+  <p class="foot-note">离线可用 · 不登录 · 不收集任何个人信息</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 题库 ================= */
+  var QUESTIONS = [
+    {
+      hint: "情境：描述爷爷每天早上做的事。",
+      stem: "Каждое утро дедушка ___ газету «Известия».",
+      options: ["пишет", "читает", "слушает", "читают"],
+      answer: 1,
+      basis: "主语 дедушка 是第三人称单数，宾语 газету（报纸）是“阅读”的对象，所以用 читать 的第三人称单数现在时 читает。句意：“每天早上爷爷都读《消息报》。”",
+      reasons: [
+        "形式虽是第三人称单数，但 писать газету（“写报纸”）在语境里说不通；这里的 газету 是“读”的对象。",
+        "正确：第三人称单数形式，与宾语 газету 搭配。",
+        "слушать 常搭配 музыка、радио、лекция，“听”的对象不能是一份具体的报纸。",
+        "第三人称复数形式，与单数主语 дедушка 不一致（以 -а 结尾的阳性名词仍是单数，用 читает）。"
+      ]
+    },
+    {
+      hint: "情境：课间休息时学生们在做什么。",
+      stem: "На перемене студенты ___ громкую музыку.",
+      options: ["читают", "пишут", "слушает", "слушают"],
+      answer: 3,
+      basis: "主语 студенты 是复数第三人称，宾语 громкую музыку 是“听”的对象，固定搭配 слушать музыку，复数形式为 слушают。句意：“课间学生们在听声音很大的音乐。”",
+      reasons: [
+        "читать 搭配 книгу、текст、газету，不能表示“听”音乐。",
+        "писать 表示“写”，与宾语 музыку 不搭配。",
+        "动词选对了，但这是第三人称单数，与复数主语 студенты 不一致。",
+        "正确：第三人称复数形式，与 студенты 和 музыку 都匹配。"
+      ]
+    },
+    {
+      hint: "情境：回答“你现在在做什么”。",
+      stem: "— Что ты делаешь сейчас? — Я ___ упражнение в тетради: нужно записать пять предложений.",
+      options: ["пишу", "читаю", "слушаю", "пишут"],
+      answer: 0,
+      basis: "主语 я 是第一人称单数，后半句 нужно записать пять предложений（要写下五个句子）说明动作是“写”，所以用 писать 的第一人称单数现在时 пишу。",
+      reasons: [
+        "正确：第一人称单数形式，与 записать пять предложений 呼应。",
+        "читать 表示“读”，读练习不需要“在练习本里写下五个句子”，与后半句语境冲突。",
+        "слушать 表示“听”，对象通常是声音类信息，不能在练习本里“听练习”。",
+        "第三人称复数形式，与主语 я 不一致。"
+      ]
+    },
+    {
+      hint: "情境：回答“你懂这条规则吗”。",
+      stem: "— Ты понимаешь это правило? — Да, я ___ объяснение учителя и всё понимаю.",
+      options: ["пишу", "читает", "слушаю", "читаю"],
+      answer: 2,
+      basis: "老师的 объяснение 是口头说出来的声音信息，要用 слушать；主语 я 用第一人称单数现在时 слушаю。句意：“是的，我听着老师的讲解，全都懂了。”",
+      reasons: [
+        "писать 表示“写”，“写老师的讲解”与“我懂了”的语境不符。",
+        "第三人称单数形式，与主语 я 不一致。",
+        "正确：第一人称单数形式，与听觉对象 объяснение учителя 搭配。",
+        "читать 的对象通常是文字材料（книгу、текст、письмо），而老师的讲解是听到的，不是读到的。"
+      ]
+    },
+    {
+      hint: "情境：朋友住在另一座城市，描述你每天晚上的习惯。",
+      stem: "Мой друг живёт в другом городе. Каждый вечер я ___ ему сообщения, и он сразу отвечает.",
+      options: ["читаю", "пишу", "слушаю", "слушает"],
+      answer: 1,
+      basis: "后半句 он сразу отвечает（他马上回复）说明“我”是发送信息的一方；писать кому сообщение 表示“给某人写消息”，主语 я 用第一人称单数现在时 пишу。",
+      reasons: [
+        "читать 表示“读”，读消息不会让对方“马上回复”，与句子的因果关系不符。",
+        "正确：第一人称单数形式，писать кому（给某人写）与 ему 搭配。",
+        "слушать 表示“听”，消息是书面信息，不能“听”。",
+        "第三人称单数形式，与主语 я 不一致，动词本身也不合适。"
+      ]
+    }
+  ];
+
+  /* ================= 状态 ================= */
+  var round = QUESTIONS.slice();
+  var answers = {};          // { 题号下标: 选项下标 }
+  var submitted = false;
+  var toastTimer = null;
+
+  /* ================= DOM ================= */
+  var quizEl = document.getElementById("quiz");
+  var progressText = document.getElementById("progressText");
+  var progressBar = document.getElementById("progressBar");
+  var submitBtn = document.getElementById("submitBtn");
+  var wrongBtn = document.getElementById("wrongBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var scoreBoard = document.getElementById("scoreBoard");
+  var scoreNum = document.getElementById("scoreNum");
+  var scoreTotal = document.getElementById("scoreTotal");
+  var scoreSub = document.getElementById("scoreSub");
+  var toastEl = document.getElementById("toast");
+
+  var LETTERS = ["A", "B", "C", "D"];
+
+  /* ================= 工具函数 ================= */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      if (c === "&") return "&amp;";
+      if (c === "<") return "&lt;";
+      if (c === ">") return "&gt;";
+      if (c === '"') return "&quot;";
+      return "&#39;";
+    });
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 2800);
+  }
+
+  /* ================= 渲染 ================= */
+  function render() {
+    quizEl.innerHTML = "";
+
+    round.forEach(function (q, qi) {
+      var card = document.createElement("section");
+      card.className = "card";
+      card.id = "card-" + qi;
+
+      var qnum = document.createElement("div");
+      qnum.className = "qnum";
+      qnum.textContent = "第 " + (qi + 1) + " 题";
+      card.appendChild(qnum);
+
+      if (q.hint) {
+        var hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = q.hint;
+        card.appendChild(hint);
+      }
+
+      var stem = document.createElement("p");
+      stem.className = "stem";
+      stem.setAttribute("lang", "ru");
+      stem.textContent = q.stem;
+      card.appendChild(stem);
+
+      q.options.forEach(function (opt, oi) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.setAttribute("lang", "ru");
+        btn.dataset.qi = String(qi);
+        btn.dataset.oi = String(oi);
+
+        var letter = document.createElement("span");
+        letter.className = "letter";
+        letter.textContent = LETTERS[oi];
+
+        var text = document.createElement("span");
+        text.className = "otext";
+        text.textContent = opt;
+
+        btn.appendChild(letter);
+        btn.appendChild(text);
+        btn.addEventListener("click", function () {
+          onSelect(qi, oi);
+        });
+
+        card.appendChild(btn);
+      });
+
+      var res = document.createElement("div");
+      res.className = "result";
+      res.id = "res-" + qi;
+      res.hidden = true;
+      card.appendChild(res);
+
+      quizEl.appendChild(card);
+    });
+
+    refreshProgress();
+  }
+
+  function refreshProgress() {
+    var total = round.length;
+    var done = Object.keys(answers).length;
+    progressText.textContent = done + " / " + total;
+    progressBar.style.width = total ? (done / total * 100) + "%" : "0%";
+  }
+
+  /* ================= 选择 ================= */
+  function onSelect(qi, oi) {
+    if (submitted) return;
+    answers[qi] = oi;
+
+    var card = document.getElementById("card-" + qi);
+    if (card) {
+      card.classList.remove("missing");
+      var btns = card.querySelectorAll(".opt");
+      for (var i = 0; i < btns.length; i++) {
+        var idx = Number(btns[i].dataset.oi);
+        if (idx === oi) {
+          btns[i].classList.add("selected");
+        } else {
+          btns[i].classList.remove("selected");
+        }
+      }
+    }
+    refreshProgress();
+  }
+
+  /* ================= 交卷 ================= */
+  function onSubmit() {
+    if (submitted) return;
+
+    var missing = [];
+    round.forEach(function (q, qi) {
+      if (answers[qi] === undefined) missing.push(qi);
+    });
+
+    if (missing.length) {
+      var nums = missing.map(function (i) { return i + 1; }).join("、");
+      showToast("还有第 " + nums + " 题未作答，请先完成。");
+      var firstCard = document.getElementById("card-" + missing[0]);
+      if (firstCard) {
+        firstCard.classList.add("missing");
+        firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function () {
+          firstCard.classList.remove("missing");
+        }, 2400);
+      }
+      return;
+    }
+
+    submitted = true;
+    var score = 0;
+
+    round.forEach(function (q, qi) {
+      var chosen = answers[qi];
+      var ok = (chosen === q.answer);
+      if (ok) score++;
+      markCard(qi, q, chosen, ok);
+    });
+
+    scoreNum.textContent = String(score);
+    scoreTotal.textContent = String(round.length);
+
+    if (score === round.length) {
+      scoreSub.textContent = "本轮全部正确，太棒了！可以点“全部重做”再练一遍巩固一下。";
+    } else {
+      scoreSub.textContent = "本轮答对 " + score + " 题，答错 " + (round.length - score) + " 题。可以点“只练错题”再练一次。";
+    }
+
+    scoreBoard.hidden = false;
+    submitBtn.hidden = true;
+    resetBtn.hidden = false;
+    wrongBtn.hidden = (score === round.length);
+
+    scoreBoard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function markCard(qi, q, chosen, ok) {
+    var card = document.getElementById("card-" + qi);
+    if (!card) return;
+
+    var btns = card.querySelectorAll(".opt");
+    for (var i = 0; i < btns.length; i++) {
+      var idx = Number(btns[i].dataset.oi);
+      btns[i].classList.remove("selected");
+      if (idx === q.answer) {
+        btns[i].classList.add("correct");
+      } else if (idx === chosen) {
+        btns[i].classList.add("wrong");
+      }
+    }
+
+    var res = document.getElementById("res-" + qi);
+    if (!res) return;
+
+    var chosenText = LETTERS[chosen] + ". " + q.options[chosen];
+    var rightText = LETTERS[q.answer] + ". " + q.options[q.answer];
+
+    var html = "";
+    html += '<div class="line ' + (ok ? "ok" : "no") + '">你的选择：' +
+            esc(chosenText) + (ok ? " ✓ 正确" : " ✗ 错误") + "</div>";
+    html += '<div class="line right">正确答案：' + esc(rightText) + "</div>";
+    html += '<div class="why"><b>正确依据：</b>' + esc(q.basis) + "</div>";
+    html += '<ul class="dlist">';
+    q.options.forEach(function (o, i) {
+      html += '<li class="' + (i === q.answer ? "good" : "") + '"><b>' +
+              LETTERS[i] + ". " + esc(o) + "</b> —— " + esc(q.reasons[i]) + "</li>";
+    });
+    html += "</ul>";
+
+    res.innerHTML = html;
+    res.hidden = false;
+  }
+
+  /* ================= 只练错题 ================= */
+  function onRetryWrong() {
+    var wrongOnes = [];
+    round.forEach(function (q, qi) {
+      if (answers[qi] !== q.answer) wrongOnes.push(q);
+    });
+    if (!wrongOnes.length) return;
+    round = wrongOnes;
+    startRound();
+  }
+
+  /* ================= 全部重做 ================= */
+  function onResetAll() {
+    round = QUESTIONS.slice();
+    startRound();
+  }
+
+  function startRound() {
+    answers = {};
+    submitted = false;
+
+    scoreBoard.hidden = true;
+    scoreNum.textContent = "0";
+    scoreTotal.textContent = String(round.length);
+    scoreSub.textContent = "";
+
+    submitBtn.hidden = false;
+    wrongBtn.hidden = true;
+    resetBtn.hidden = true;
+
+    render();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ================= 绑定 ================= */
+  submitBtn.addEventListener("click", onSubmit);
+  wrongBtn.addEventListener("click", onRetryWrong);
+  resetBtn.addEventListener("click", onResetAll);
+
+  /* ================= 启动 ================= */
+  render();
+})();
+</script>
+</body>
+</html>
